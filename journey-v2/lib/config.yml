@@ -226,7 +226,12 @@ geocoder:
   #   headers:
   #     x-custom-header: abc123
   # required geocoder type.
-  type: PELIAS
+  # OJP searches places with the OJP LocationInformationRequest (lirUrl) and
+  # uses Pelias (baseUrl) only to find the address of a point on the map.
+  type: OJP
+  # TODO: replace with the public HTTPS URL of the LIR service once it exists.
+  # /ojp only works on localhost, through the dev server proxy (craco.config.js).
+  lirUrl: /ojp
   layers: 
   # This base URL is required as the libraries will default to using now-defunct
   # mapzen urls

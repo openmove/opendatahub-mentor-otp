@@ -60,6 +60,16 @@ module.exports = {
         }
     }
   },
+  // The test LIR service has no HTTPS and no CORS, so on localhost the browser
+  // reaches it through the dev server (geocoder.lirUrl in config.yml).
+  devServer: {
+    proxy: {
+      '/ojp': {
+        changeOrigin: true,
+        target: 'http://docker.otp.opendatahub.testingmachine.eu:1393'
+      }
+    }
+  },
   plugins: [{ plugin: fastRefreshCracoPlugin }],
   // This is disabled as it creates a race condition which prevents load
   // See https://github.com/facebook/create-react-app/issues/10315
@@ -300,6 +310,18 @@ module.exports = {
             resource.request = path.resolve(
               __dirname,
               'lib/app/actions/api-v2-ojp'
+            )
+          }
+        ),
+        // Add the OJP geocoder type to the app, the vendor code and the otp-ui
+        // packages (location-field, core-utils), which all import getGeocoder
+        // from this package. Our module imports the original through /esm.
+        new webpack.NormalModuleReplacementPlugin(
+          /^@opentripplanner\/geocoder(\/lib)?$/,
+          (resource) => {
+            resource.request = path.resolve(
+              __dirname,
+              'lib/app/util/ojp-geocoder'
             )
           }
         ),
